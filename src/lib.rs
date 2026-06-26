@@ -147,7 +147,7 @@ mod tests {
 
     #[test]
     fn test_int_float() {
-        let result = parse_val("#29");
+        let result = parse_val("%29");
         println!("{:?}", result);
         assert!(result.is_ok());
     }
