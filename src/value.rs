@@ -1,4 +1,5 @@
 mod basic;
+mod arrays;
 use std::collections::HashMap;
 
 #[allow(dead_code)]
@@ -11,6 +12,7 @@ pub enum Value {
     Str(String),
     Id(String, String),
     Null,
+    Array(Vec<Value>),
     Object(HashMap<String, Value>),
 }
 
@@ -20,30 +22,22 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
         return Err("Empty Value".to_string());
     };
 
+    if trimmed.starts_with('[') {
+        return parse_typed(trimmed, parse_string)
+    }
+
     let content = &trimmed[1..];
     if content.len() == 0 {
         return Err("Empty Value".to_string());
     }
 
     match sigil {
-        '#' => { 
-            Ok(parse_int(content)?)
-        }
-        '%' => {
-            Ok(parse_float(content)?)
-        }
-        '"' => {
-            Ok(parse_string(content)?)
-        }
-        '*' => {
-            Ok(parse_id(content)?)
-        }
-        '@' => {
-            Ok(Value::Date(content.to_string()))
-        }
-        '&' => {
-            Ok(Value::DateTime(content.to_string()))
-        }
+        '#' => parse_typed(content, parse_int),
+        '%' => parse_typed(content, parse_float),
+        '"' => parse_typed(content, parse_string),
+        '*' => parse_typed(content, parse_id),
+        '@' => parse_typed(content, parse_date),
+        '&' => parse_typed(content, parse_datetime),
         '!' => {
             if content == "null" {
                 Ok(Value::Null)
@@ -55,7 +49,20 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
     }
 }
 
+fn parse_typed(content: &str, parse_scalar: impl Fn(&str) -> Result<Value, String>) -> Result<Value, String>{
+    if content.starts_with('[') && content.ends_with(']') {
+        let inner = &content[1..content.len() - 1];
+        let elements = parse_array(inner, &parse_scalar)?;
+        Ok(Value::Array(elements))
+    } else {
+        parse_scalar(content)
+    }
+}
 
+fn parse_array(content: &str, parse_fn: impl Fn(&str) -> Result<Value, String>) -> Result<Vec<Value>, String> {
+    todo!("Implement Array Parsing");
+}
+// Note that this assumes the first " has been stripped out.
 fn parse_raw_string(content: &str) -> Result<String, String>{
     let mut output = String::new();
     let mut escaped: bool = false;
@@ -105,6 +112,13 @@ fn parse_int(content: &str) -> Result<Value, String>{
 fn parse_float(content: &str) -> Result<Value, String>{
     let r = content.parse::<f64>().map_err(|_| "Malformed Float".to_string())?;
     return Ok(Value::Float(r));
+}
+fn parse_date(content: &str) -> Result<Value, String> {
+    Ok(Value::Date(content.to_string()))
+}
+
+fn parse_datetime(content: &str) -> Result<Value, String> {
+    Ok(Value::DateTime(content.to_string()))
 }
 fn parse_id(content: &str) -> Result<Value, String> {
     let Some((id, label)) = content.split_once(':') else {
