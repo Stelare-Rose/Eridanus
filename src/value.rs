@@ -114,6 +114,7 @@ fn parse_array(content: &str, parse_fn: impl Fn(&str) -> Result<Value, String>) 
 
     return Ok(vals);
 }
+
 fn parse_raw_string(content: &str) -> Result<String, String>{
     let mut output = String::new();
     let mut escaped: bool = false;
@@ -155,6 +156,7 @@ fn parse_string(content: &str) -> Result<Value, String> {
     let r = parse_raw_string(content)?;
     return Ok(Value::Str(r));
 }
+
 fn parse_int(content: &str) -> Result<Value, String>{
     let r = content.parse::<i64>().map_err(|_| "Malformed Integer".to_string())?;
     return Ok(Value::Int(r));
@@ -164,6 +166,7 @@ fn parse_float(content: &str) -> Result<Value, String>{
     let r = content.parse::<f64>().map_err(|_| "Malformed Float".to_string())?;
     return Ok(Value::Float(r));
 }
+
 fn parse_date(content: &str) -> Result<Value, String> {
     Ok(Value::Date(content.to_string()))
 }
@@ -171,6 +174,7 @@ fn parse_date(content: &str) -> Result<Value, String> {
 fn parse_datetime(content: &str) -> Result<Value, String> {
     Ok(Value::DateTime(content.to_string()))
 }
+
 fn parse_id(content: &str) -> Result<Value, String> {
     let Some((id, label)) = content.split_once(':') else {
         return Err("Missing colon in id pair".to_string());
