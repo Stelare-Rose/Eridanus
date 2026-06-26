@@ -1,0 +1,24 @@
+schema = horologium:event
+version = v1
+===content===
+; This is a sample event for testing the parser
+id = "01h2xcejqtozjrnm5p4hxxlzjr"
+title = "Standup meeting"
+description = "Discuss \"sprint\" progress; align on blockers"
+priority = #2
+hourly-rate = %15.5
+is-billable = !null
+date.start = &2026-06-20T09:00:00Z
+date.end = &2026-06-20T09:30:00Z
+tags = *[tag-01h2xa1:"work", tag-01h2xa2:"recurring", tag-01h2xa3:"team"]
+attendee-ids = #[101, 102, 103]
+ratings = %[4.5, 3.0, 5.0]
+===body===
+## Notes
+
+Discussed the **Eridanus** spec finalization.
+Action items:
+- Lock sigil table
+- Start Rust crate
+
+; this line is just markdown text, not a comment, since we're past ===body===
