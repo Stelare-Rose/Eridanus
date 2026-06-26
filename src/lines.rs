@@ -1,6 +1,6 @@
 use crate::value::*;
 
-fn parse_line(line: &str) -> Result<(String, Value), String> {
+pub fn parse_line(line: &str) -> Result<(String, Value), String> {
     let Some((key, value)) = line.split_once('=') else {
         return Err("Missing '=' in line".to_string());
     };
