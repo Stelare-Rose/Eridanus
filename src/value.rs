@@ -34,7 +34,7 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
     match sigil {
         '#' => parse_typed(content, parse_int),
         '%' => parse_typed(content, parse_float),
-        '"' => parse_typed(content, parse_string),
+        '"' => parse_typed(trimmed, parse_string),
         '*' => parse_typed(content, parse_id),
         '@' => parse_typed(content, parse_date),
         '&' => parse_typed(content, parse_datetime),
@@ -60,13 +60,64 @@ fn parse_typed(content: &str, parse_scalar: impl Fn(&str) -> Result<Value, Strin
 }
 
 fn parse_array(content: &str, parse_fn: impl Fn(&str) -> Result<Value, String>) -> Result<Vec<Value>, String> {
-    todo!("Implement Array Parsing");
+    let mut split: Vec<String> = Vec::new();
+    let mut buf = String::new();
+    let mut in_str = false;
+    let mut escaped = false;
+
+    for c in content.chars() {
+        match c {
+            // Manual trimming
+            ' ' => {
+                if in_str {
+                    buf.push(c);
+                }
+            }
+            '"' => {
+                buf.push('"');
+                if escaped {
+                    escaped = false;
+                } else {
+                    in_str = !in_str;
+                }
+            }
+            '\\' => {
+                if escaped {
+                    buf.push('\\');
+                    escaped = false;
+                } else {
+                    buf.push('\\');
+                    escaped = true;
+                }
+            }
+            ',' => {
+                if in_str {
+                    buf.push(',');
+                } else {
+                    split.push(buf);
+                    buf = "".to_string();
+                }
+            }
+            _ => buf.push(c)
+        }
+    }
+
+    if !buf.is_empty() {
+        split.push(buf);
+    }
+
+    let mut vals: Vec<Value> = Vec::new();
+
+    for s in split {
+        vals.push(parse_fn(&s)?);
+    }
+
+    return Ok(vals);
 }
-// Note that this assumes the first " has been stripped out.
 fn parse_raw_string(content: &str) -> Result<String, String>{
     let mut output = String::new();
     let mut escaped: bool = false;
-    for c in content.chars() {
+    for c in content[1..].chars() {
         match c {
             '\\' => {
                 if escaped {
@@ -135,6 +186,6 @@ fn parse_id(content: &str) -> Result<Value, String> {
     if first_char != '"' {
         return Err("Label must be a quoted string".to_string());
     }
-    let label_parsed = parse_raw_string(&label[1..])?;
+    let label_parsed = parse_raw_string(&label)?;
     return Ok(Value::Id(id.to_string(), label_parsed))
 }
