@@ -103,4 +103,54 @@ mod tests {
         }
         assert!(result.is_ok());
     }
+
+    #[test]
+    fn test_valid_id(){
+        let result = parse_val("*thisisanid:\"this-is-the-name\"");
+        let Ok(Value::Id(id, label)) = result else {
+            panic!("Expected Ok(Value::Id(..)), got {:?}", result);
+        };
+        assert_eq!(id, "thisisanid");
+        assert_eq!(label, "this-is-the-name");
+    }
+    #[test]
+    fn test_missing_label_id(){
+        let result = parse_val("*thisisanid:");
+        println!("{:?}", result);
+        assert!(result.is_err());
+    }
+    #[test]
+    fn test_empty_label_id(){
+        let result = parse_val("*thisisanid:\"\"");
+        println!("{:?}", result);
+        assert!(result.is_ok());
+    }
+    #[test]
+    fn test_missing_id_id(){
+        let result = parse_val("*:\"this-is-the-name\"");
+        println!("{:?}", result);
+        assert!(result.is_err());
+    }
+    #[test]
+    fn test_missing_quote_id(){
+        let result = parse_val("*thisisanid:this-is-the-name");
+        println!("{:?}", result);
+        assert!(result.is_err());
+    } 
+    #[test]
+    fn test_missing_closing_quote_id(){
+        let result = parse_val("*thisisanid:\"this-is-the-name");
+        println!("{:?}", result);
+        assert!(result.is_err());
+    }
+    #[test]
+    fn test_triple_colon_id(){
+        // Note that whatever happens we simply assume the first : symbol is the delimiter between
+        // the id and the string.
+        //
+        // Anything that happens after that will be a label-parse, and be caught by the string
+        // parser if it's invalid
+        let result = parse_val("*thisis:anid:\"this-is-the-name\"");
+        println!("{:?}", result);
+    }
 }
