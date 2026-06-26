@@ -27,26 +27,22 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
 
     match sigil {
         '#' => { 
-            let Ok(r) = content.parse() else {
-                return Err("Malformed Integer".to_string());
-            };
-            Ok(Value::Int(r))
+            Ok(parse_int(content)?)
         }
         '%' => {
-            let Ok(r) = content.parse() else {
-                return Err("Malformed Float".to_string());
-            };
-            Ok(Value::Float(r))
+            Ok(parse_float(content)?)
+        }
+        '"' => {
+            Ok(parse_string(content)?)
+        }
+        '*' => {
+            Ok(parse_id(content)?)
         }
         '@' => {
             Ok(Value::Date(content.to_string()))
         }
         '&' => {
             Ok(Value::DateTime(content.to_string()))
-        }
-        '"' => {
-            let decoded = parse_string(content)?;
-            Ok(Value::Str(decoded))
         }
         '!' => {
             if content == "null" {
@@ -55,30 +51,12 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
                 Err("Invalid Null Literal".to_string())
             }
         }
-        '*' => {
-            let Some((id, label)) = content.split_once(':') else {
-                return Err("Missing colon in id pair".to_string());
-            };
-
-            if id.is_empty() { 
-                return Err("Id is empty".to_string());
-            }
-        
-            let Some(first_char) = label.chars().next() else {
-                return Err("Empty label".to_string());
-            };
-            if first_char != '"' {
-                return Err("Label must be a quoted string".to_string());
-            }
-            let label_parsed = parse_string(&label[1..])?;
-            return Ok(Value::Id(id.to_string(), label_parsed))
-        }
         _ => { Err("Invalid Sigil".to_string())}
     }
 }
 
 
-fn parse_string(content: &str) -> Result<String, String>{
+fn parse_raw_string(content: &str) -> Result<String, String>{
     let mut output = String::new();
     let mut escaped: bool = false;
     for c in content.chars() {
@@ -115,3 +93,34 @@ fn parse_string(content: &str) -> Result<String, String>{
     }
 }
 
+fn parse_string(content: &str) -> Result<Value, String> {
+    let r = parse_raw_string(content)?;
+    return Ok(Value::Str(r));
+}
+fn parse_int(content: &str) -> Result<Value, String>{
+    let r = content.parse::<i64>().map_err(|_| "Malformed Integer".to_string())?;
+    return Ok(Value::Int(r));
+}
+
+fn parse_float(content: &str) -> Result<Value, String>{
+    let r = content.parse::<f64>().map_err(|_| "Malformed Float".to_string())?;
+    return Ok(Value::Float(r));
+}
+fn parse_id(content: &str) -> Result<Value, String> {
+    let Some((id, label)) = content.split_once(':') else {
+        return Err("Missing colon in id pair".to_string());
+    };
+
+    if id.is_empty() { 
+        return Err("Id is empty".to_string());
+    }
+
+    let Some(first_char) = label.chars().next() else {
+        return Err("Empty label".to_string());
+    };
+    if first_char != '"' {
+        return Err("Label must be a quoted string".to_string());
+    }
+    let label_parsed = parse_raw_string(&label[1..])?;
+    return Ok(Value::Id(id.to_string(), label_parsed))
+}
