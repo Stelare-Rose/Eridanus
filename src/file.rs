@@ -19,12 +19,13 @@ pub fn parse(content: &str) -> Result<EriFile, String> {
     };
 
     let (content_text, body) = match rest.split_once("===body===") {
-        Some((content_part, body_part)) => (content_part, Some(body_part.to_string())),
+        Some((content_part, body_part)) => (content_part, Some(body_part.trim().to_string())),
         None => (rest, None),
     };
 
     let envelope_sec = envelope_text.trim();
     let content_sec = content_text.trim();
+    out.body = body;
 
     for line in envelope_sec.lines(){
         let (key, value) = parse_envelope(line)?;
@@ -50,7 +51,6 @@ pub fn parse(content: &str) -> Result<EriFile, String> {
 
     out.content = content_map;
 
-    out.body = body;
     return Ok(out);
 }
 
