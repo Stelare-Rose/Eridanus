@@ -5,15 +5,15 @@ use crate::lines::*;
 
 #[derive(Default)]
 #[derive(Debug)]
-pub struct EriFile {
+pub struct Eri {
     schema: String,
     version: String,
     content: HashMap<String, Value>,
     body: Option<String>
 }
 
-pub fn parse(content: &str) -> Result<EriFile, String> {
-    let mut out: EriFile = EriFile::default();
+pub fn parse(content: &str) -> Result<Eri, String> {
+    let mut out: Eri = Eri::default();
     let Some((envelope_text, rest)) = content.split_once("===content===") else {
         return Err("Missing ===content=== marker".to_string());
     };
@@ -98,17 +98,4 @@ fn parse_envelope(content: &str) -> Result<(String, String), String> {
     Ok((key, value.to_string()))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::fs;
-
-    #[test]
-    fn test_parse_file() {
-        let content = fs::read_to_string("tests/sample-event.eri")
-            .expect("Could not read test file");
-        let result = parse(&content);
-        println!("{:?}", result);
-        assert!(result.is_ok());
-    }
-}
+mod basic;
