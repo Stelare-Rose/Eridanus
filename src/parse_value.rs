@@ -1,20 +1,6 @@
 mod basic;
 mod arrays;
-use std::collections::HashMap;
-
-#[allow(dead_code)]
-#[derive(Debug)]
-pub enum Value {
-    Int(i64),
-    Float(f64),
-    Date(String),
-    DateTime(String),
-    Str(String),
-    Id(String, String),
-    Null,
-    Array(Vec<Value>),
-    Object(HashMap<String, Value>),
-}
+use crate::Value;
 
 pub fn parse_val(raw: &str) -> Result<Value, String> {
     let trimmed = raw.trim();

@@ -1,16 +1,6 @@
 use std::collections::HashMap;
-
-use crate::value::*;
-use crate::lines::*;
-
-#[derive(Default)]
-#[derive(Debug)]
-pub struct Eri {
-    schema: String,
-    version: String,
-    content: HashMap<String, Value>,
-    body: Option<String>
-}
+use crate::parse_line;
+use crate::types::*;
 
 pub fn parse(content: &str) -> Result<Eri, String> {
     let mut out: Eri = Eri::default();

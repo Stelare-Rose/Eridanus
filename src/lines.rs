@@ -1,4 +1,5 @@
-use crate::value::*;
+use crate::Value;
+use crate::parse_val;
 
 pub fn parse_line(line: &str) -> Result<(String, Value), String> {
     let Some((key, value)) = line.split_once('=') else {

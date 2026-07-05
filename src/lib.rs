@@ -1,7 +1,9 @@
-pub mod value;
+pub mod parse_value;
 pub mod lines;
 pub mod file;
+pub mod types;
 
-pub use value::{Value, parse_val};
+pub use parse_value::{parse_val};
 pub use lines::parse_line;
-pub use file::{Eri, parse};
+pub use file::{parse};
+pub use types::{Value, Eri};
