@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use crate::lines::serialize_line;
 use crate::parse_line;
 use crate::types::*;
 
@@ -44,6 +45,54 @@ pub fn parse(content: &str) -> Result<Eri, String> {
     out.content = content;
 
     return Ok(out);
+}
+
+pub fn serialize(content: &Eri) -> Result<String, String> {
+    let mut output = String::new();
+
+    output.push_str(&format!("schema = {}\n", content.schema));
+    output.push_str(&format!("version = {}\n", content.version));
+    output.push_str("===content===\n");
+
+    let mut entries: Vec<(&String, &Value)> = content.content.iter().collect();
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+    for (key, value) in entries {
+        match value {
+            Value::Object(_) => {
+                let mut flat: Vec<(String, Value)> = Vec::new();
+                flatten(&key, value.clone(), &mut flat);
+                flat.sort_by(|a, b| a.0.cmp(&b.0));
+                for (fkey, fval) in flat {
+                    output.push_str(&serialize_line(fkey, fval)?);
+                    output.push('\n');
+                }
+            }
+            _ => {
+                output.push_str(&serialize_line(key.to_string(), value.clone())?);
+                output.push('\n');
+            }
+        }
+    }
+
+    if let Some(body) = &content.body{
+        output.push_str("===body===\n");
+        output.push_str(&body);
+    }
+    Ok(output)
+}
+
+fn flatten(prefix: &str, value: Value, output: &mut Vec<(String, Value)>) {
+    match value {
+        Value::Object(map) => {
+            for (k, v) in map {
+                let full_key = format!("{}.{}", prefix, k);
+                flatten(&full_key, v, output);
+            }
+        }
+        other => {
+            output.push((prefix.to_string(), other));
+        }
+    }
 }
 
 fn convert_objects(content: HashMap<String, Value>) -> Result<HashMap<String, Value>, String>{
