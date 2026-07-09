@@ -6,6 +6,6 @@ pub mod serialize_value;
 
 pub use parse_value::{parse_val};
 pub use serialize_value::{serialize_val};
-pub use lines::parse_line;
-pub use file::{parse};
+pub use lines::{parse_line, serialize_line};
+pub use file::{parse, serialize};
 pub use types::{Value, Eri};
