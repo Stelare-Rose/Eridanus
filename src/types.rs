@@ -21,3 +21,14 @@ pub enum Value {
     Array(Vec<Value>),
     Object(HashMap<String, Value>),
 }
+
+pub enum LeafValue {
+    Int(i64),
+    Float(f64),
+    Date(String),
+    DateTime(String),
+    Str(String),
+    Id(String, String),
+    Null,
+    Array(Vec<LeafValue>),
+}
