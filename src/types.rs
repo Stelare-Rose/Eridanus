@@ -56,3 +56,54 @@ impl TryFrom<Value> for LeafValue {
         }
     }
 }
+
+impl Value {
+    pub fn as_str(&self) -> Option<&str> {
+        match self {
+            Value::Str(s) => Some(s.as_str()),
+            _ => None
+        }
+    }
+    pub fn as_date_str(&self) -> Option<&str> {
+        match self {
+            Value::DateTime(s) | Value::Date(s) => Some(s.as_str()),
+            _ => None,
+        }
+    }
+    pub fn as_int(&self) -> Option<i64> {
+        match self {
+            Value::Int(n) => Some(*n),
+            _ => None,
+        }
+    }
+    pub fn as_float(&self) -> Option<f64> {
+        match self {
+            Value::Float(n) => Some(*n),
+            _ => None,
+        }
+    }
+    pub fn as_id_tuple(&self) -> Option<(&str, &str)> {
+        match self {
+            Value::Id(a, b) => Some((a, b)),
+            _ => None,
+        }
+    }
+    pub fn as_id_ref(&self) -> Option<&str> {
+        match self {
+            Value::Id(a, _) => Some(a),
+            _ => None,
+        }
+    }
+    pub fn as_array(&self) -> Option<&Vec<Value>> {
+        match self {
+            Value::Array(v) => Some(v),
+            _ => None,
+        }
+    }
+    pub fn as_object(&self) -> Option<&HashMap<String, Value>> {
+        match self {
+            Value::Object(m) => Some(m),
+            _ => None,
+        }
+    }
+}
