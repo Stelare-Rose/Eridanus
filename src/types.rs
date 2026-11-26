@@ -17,6 +17,7 @@ pub enum Value {
     DateTime(String),
     Str(String),
     Id(String, String),
+    Bool(bool),
     Null,
     Array(Vec<Value>),
     Object(HashMap<String, Value>),
@@ -29,6 +30,7 @@ pub enum LeafValue {
     DateTime(String),
     Str(String),
     Id(String, String),
+    Bool(bool),
     Null,
     Array(Vec<LeafValue>),
 }
@@ -44,6 +46,7 @@ impl TryFrom<Value> for LeafValue {
             Value::DateTime(s) => Ok(LeafValue::DateTime(s)),
             Value::Str(s) => Ok(LeafValue::Str(s)),
             Value::Id(id, label) => Ok(LeafValue::Id(id, label)),
+            Value::Bool(b) => Ok(LeafValue::Bool(b)),
             Value::Null => Ok(LeafValue::Null),
             Value::Array(arr) => {
                 // need to convert each element too

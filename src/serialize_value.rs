@@ -8,6 +8,7 @@ pub fn serialize_val(raw: LeafValue) -> Result<String, String> {
         LeafValue::DateTime(n) => Ok(format!("&{}", n)),
         LeafValue::Null => Ok(format!("!null")),
         LeafValue::Id(a, b) => Ok(format!("*{}:{}", a, serialize_raw_string(&b))),
+        LeafValue::Bool(b) => Ok(serialize_bool(b)),
         LeafValue::Str(n) => Ok(serialize_raw_string(&n)),
         LeafValue::Array(n) => Ok(serialize_array(n)?)
     }
@@ -69,6 +70,16 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
                 }
             }
             output = format!("*[{}]", parts.join(", "))
+        } 
+        LeafValue::Bool(_) => {
+            let mut parts: Vec<String> = Vec::new();
+            for item in &content {
+                match item {
+                    LeafValue::Bool(b) => parts.push(serialize_bool(*b)),
+                    _ => return Err("Mixed types in bool array".to_string()),
+                }
+            }
+            output = format!("*[{}]", parts.join(", "))
         }
         LeafValue::Str(_) => {
             let mut parts: Vec<String> = Vec::new();
@@ -107,6 +118,12 @@ fn serialize_raw_string(content: &str) -> String {
 
     output.push('"');
     output
+}
+fn serialize_bool(content: bool) -> String {
+    match content {
+        true => "true".to_string(),
+        false => "false".to_string()
+    }
 }
 mod basic;
 

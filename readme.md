@@ -50,6 +50,7 @@ Notes:
 |`&`|DateTime|ISO 8601|
 |`#`|Int||
 |`%`|Float||
+|'?'|Bool||
 |`"`|String|No Sigil, wrap in `""`|
 
 Note: Strings escape `\` -> `\\` and `"` -> `\"`

@@ -1,5 +1,7 @@
 mod basic;
 mod arrays;
+use core::str;
+
 use crate::Value;
 
 pub fn parse_val(raw: &str) -> Result<Value, String> {
@@ -24,6 +26,7 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
         '*' => parse_typed(content, parse_id),
         '@' => parse_typed(content, parse_date),
         '&' => parse_typed(content, parse_datetime),
+        '?' => parse_typed(content, parse_bool),
         '!' => {
             if content == "null" {
                 Ok(Value::Null)
@@ -161,6 +164,13 @@ fn parse_datetime(content: &str) -> Result<Value, String> {
     Ok(Value::DateTime(content.to_string()))
 }
 
+fn parse_bool(content: &str) -> Result<Value, String> {
+    match content {
+        "true" => Ok(Value::Bool(true)),
+        "false" => Ok(Value::Bool(false)),
+        _ => Err("Boolean is not true or false".to_string())
+    }
+}
 fn parse_id(content: &str) -> Result<Value, String> {
     let Some((id, label)) = content.split_once(':') else {
         return Err("Missing colon in id pair".to_string());
