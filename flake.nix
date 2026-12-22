@@ -20,6 +20,7 @@
           cargo
           gcc  
           rust-analyzer
+          cargo-release
 				];
 			shellHook = "tmux -L Eridanus new-session -A -s Eridanus";
 			};
