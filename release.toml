@@ -1,3 +1,4 @@
 pre-release-commit-message = "Chore: Release {{crate_name}} v{{version}}"
+consolidate-commits = false
 publish = false
 
