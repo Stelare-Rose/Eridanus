@@ -2,12 +2,14 @@ mod basic;
 mod arrays;
 use core::str;
 
+use anyhow::bail;
+
 use crate::Value;
 
-pub fn parse_val(raw: &str) -> Result<Value, String> {
+pub fn parse_val(raw: &str) -> anyhow::Result<Value> {
     let trimmed = raw.trim();
     let Some(sigil) = trimmed.chars().next() else {
-        return Err("Empty Value".to_string());
+        bail!("Empty Value");
     };
 
     if trimmed.starts_with('[') {
@@ -16,7 +18,7 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
 
     let content = &trimmed[1..];
     if content.len() == 0 {
-        return Err("Empty Value".to_string());
+        bail!("Empty Value");
     }
 
     match sigil {
@@ -31,14 +33,14 @@ pub fn parse_val(raw: &str) -> Result<Value, String> {
             if content == "null" {
                 Ok(Value::Null)
             } else {
-                Err("Invalid Null Literal".to_string())
+                bail!("Invalid Null Literal")
             }
         }
-        _ => { Err("Invalid Sigil".to_string())}
+        _ => bail!("Invalid Sigil")
     }
 }
 
-fn parse_typed(content: &str, parse_scalar: impl Fn(&str) -> Result<Value, String>) -> Result<Value, String>{
+fn parse_typed(content: &str, parse_scalar: impl Fn(&str) -> anyhow::Result<Value>) -> anyhow::Result<Value>{
     if content.starts_with('[') && content.ends_with(']') {
         let inner = &content[1..content.len() - 1];
         let elements = parse_array(inner, &parse_scalar)?;
@@ -48,7 +50,7 @@ fn parse_typed(content: &str, parse_scalar: impl Fn(&str) -> Result<Value, Strin
     }
 }
 
-fn parse_array(content: &str, parse_fn: impl Fn(&str) -> Result<Value, String>) -> Result<Vec<Value>, String> {
+fn parse_array(content: &str, parse_fn: impl Fn(&str) -> anyhow::Result<Value>) -> anyhow::Result<Vec<Value>> {
     let mut split: Vec<String> = Vec::new();
     let mut buf = String::new();
     let mut in_str = false;
@@ -104,7 +106,7 @@ fn parse_array(content: &str, parse_fn: impl Fn(&str) -> Result<Value, String>) 
     return Ok(vals);
 }
 
-fn parse_raw_string(content: &str) -> Result<String, String>{
+fn parse_raw_string(content: &str) -> anyhow::Result<String>{
     let mut output = String::new();
     let mut escaped: bool = false;
     for c in content[1..].chars() {
@@ -127,7 +129,7 @@ fn parse_raw_string(content: &str) -> Result<String, String>{
             }
             _ => {
                 if escaped {
-                    return Err("Malformed String".to_string());
+                    bail!("Malformed String");
                 } else {
                     output.push(c);
                 }
@@ -135,56 +137,56 @@ fn parse_raw_string(content: &str) -> Result<String, String>{
         }
     }
     if escaped {
-        Err("Malformed String".to_string())
+        bail!("Malformed String")
     } else {
-        Err("Malformed String - No Closing Quote".to_string())
+        bail!("Malformed String - No Closing Quote")
     }
 }
 
-fn parse_string(content: &str) -> Result<Value, String> {
+fn parse_string(content: &str) -> anyhow::Result<Value> {
     let r = parse_raw_string(content)?;
     return Ok(Value::Str(r));
 }
 
-fn parse_int(content: &str) -> Result<Value, String>{
-    let r = content.parse::<i64>().map_err(|_| "Malformed Integer".to_string())?;
+fn parse_int(content: &str) -> anyhow::Result<Value>{
+    let r = content.parse::<i64>().map_err(|_| anyhow::anyhow!("Malformed Integer"))?;
     return Ok(Value::Int(r));
 }
 
-fn parse_float(content: &str) -> Result<Value, String>{
-    let r = content.parse::<f64>().map_err(|_| "Malformed Float".to_string())?;
+fn parse_float(content: &str) -> anyhow::Result<Value>{
+    let r = content.parse::<f64>().map_err(|_| anyhow::anyhow!("Malformed Float"))?;
     return Ok(Value::Float(r));
 }
 
-fn parse_date(content: &str) -> Result<Value, String> {
+fn parse_date(content: &str) -> anyhow::Result<Value> {
     Ok(Value::Date(content.to_string()))
 }
 
-fn parse_datetime(content: &str) -> Result<Value, String> {
+fn parse_datetime(content: &str) -> anyhow::Result<Value> {
     Ok(Value::DateTime(content.to_string()))
 }
 
-fn parse_bool(content: &str) -> Result<Value, String> {
+fn parse_bool(content: &str) -> anyhow::Result<Value> {
     match content {
         "true" => Ok(Value::Bool(true)),
         "false" => Ok(Value::Bool(false)),
-        _ => Err("Boolean is not true or false".to_string())
+        _ => bail!("Boolean is not true or false")
     }
 }
-fn parse_id(content: &str) -> Result<Value, String> {
+fn parse_id(content: &str) -> anyhow::Result<Value> {
     let Some((id, label)) = content.split_once(':') else {
-        return Err("Missing colon in id pair".to_string());
+        bail!("Missing colon in id pair");
     };
 
     if id.is_empty() { 
-        return Err("Id is empty".to_string());
+        bail!("Id is empty");
     }
 
     let Some(first_char) = label.chars().next() else {
-        return Err("Empty label".to_string());
+        bail!("Empty label");
     };
     if first_char != '"' {
-        return Err("Label must be a quoted string".to_string());
+        bail!("Label must be a quoted string");
     }
     let label_parsed = parse_raw_string(&label)?;
     return Ok(Value::Id(id.to_string(), label_parsed))

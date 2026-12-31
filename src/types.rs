@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+use anyhow::bail;
+
 #[derive(Default)]
 #[derive(Debug)]
 pub struct Eri {
@@ -36,9 +38,9 @@ pub enum LeafValue {
 }
 
 impl TryFrom<Value> for LeafValue {
-    type Error = String;
+    type Error = anyhow::Error;
     
-    fn try_from(v: Value) -> Result<LeafValue, String> {
+    fn try_from(v: Value) -> anyhow::Result<LeafValue> {
         match v {
             Value::Int(n) => Ok(LeafValue::Int(n)),
             Value::Float(f) => Ok(LeafValue::Float(f)),
@@ -55,7 +57,7 @@ impl TryFrom<Value> for LeafValue {
                     .collect::<Result<Vec<_>, _>>()?;
                 Ok(LeafValue::Array(converted))
             }
-            Value::Object(_) => Err("Cannot convert Object to LeafValue — flatten first".to_string()),
+            Value::Object(_) => bail!("Cannot convert Object to LeafValue — flatten first"),
         }
     }
 }
@@ -82,6 +84,12 @@ impl Value {
     pub fn as_float(&self) -> Option<f64> {
         match self {
             Value::Float(n) => Some(*n),
+            _ => None,
+        }
+    }
+    pub fn as_bool(&self) -> Option<bool>{
+        match self {
+            Value::Bool(n) => Some(*n),
             _ => None,
         }
     }

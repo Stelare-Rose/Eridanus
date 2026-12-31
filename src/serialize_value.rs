@@ -1,6 +1,8 @@
+use anyhow::bail;
+
 use crate::types::LeafValue;
 
-pub fn serialize_val(raw: LeafValue) -> Result<String, String> {
+pub fn serialize_val(raw: LeafValue) -> anyhow::Result<String> {
     match raw {
         LeafValue::Int(n) => Ok(format!("#{}", n)),
         LeafValue::Float(n) => Ok(format!("%{}", n)),
@@ -14,7 +16,7 @@ pub fn serialize_val(raw: LeafValue) -> Result<String, String> {
     }
 }
 
-fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
+fn serialize_array(content: Vec<LeafValue>) -> anyhow::Result<String> {
     let output: String;
     if content.len() == 0 {
         output = "[]".to_string();
@@ -26,7 +28,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             for item in &content {
                 match item {
                     LeafValue::Int(n) => parts.push(format!("{}", n)),
-                    _ => return Err("Mixed types in Int array".to_string()),
+                    _ => bail!("Mixed types in Int array"),
                 }
             }
             output = format!("#[{}]", parts.join(", "))
@@ -36,7 +38,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             for item in &content {
                 match item {
                     LeafValue::Float(n) => parts.push(format!("{}", n)),
-                    _ => return Err("Mixed types in Float array".to_string()),
+                    _ => bail!("Mixed types in Float array"),
                 }
             }
             output = format!("%[{}]", parts.join(", "))
@@ -46,7 +48,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             for item in &content {
                 match item {
                     LeafValue::Date(n) => parts.push(format!("{}", n)),
-                    _ => return Err("Mixed types in Date array".to_string()),
+                    _ => bail!("Mixed types in Date array"),
                 }
             }
             output = format!("@[{}]", parts.join(", "))
@@ -56,7 +58,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             for item in &content {
                 match item {
                     LeafValue::DateTime(n) => parts.push(format!("{}", n)),
-                    _ => return Err("Mixed types in DateTime array".to_string()),
+                    _ => bail!("Mixed types in DateTime array"),
                 }
             }
             output = format!("&[{}]", parts.join(", "))
@@ -66,7 +68,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             for item in &content {
                 match item {
                     LeafValue::Id(a, b) => parts.push(format!("{}:{}", a, serialize_raw_string(b))),
-                    _ => return Err("Mixed types in Id array".to_string()),
+                    _ => bail!("Mixed types in Id array"),
                 }
             }
             output = format!("*[{}]", parts.join(", "))
@@ -76,7 +78,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             for item in &content {
                 match item {
                     LeafValue::Bool(b) => parts.push(serialize_bool(*b)),
-                    _ => return Err("Mixed types in bool array".to_string()),
+                    _ => bail!("Mixed types in bool array"),
                 }
             }
             output = format!("*[{}]", parts.join(", "))
@@ -86,7 +88,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             for item in &content {
                 match item {
                     LeafValue::Str(n) => parts.push(format!("{}", serialize_raw_string(n))),
-                    _ => return Err("Mixed types in String array".to_string()),
+                    _ => bail!("Mixed types in String array"),
                 }
             }
             output = format!("[{}]", parts.join(", "))
@@ -95,7 +97,7 @@ fn serialize_array(content: Vec<LeafValue>) -> Result<String, String> {
             output = "!null".to_string();
         },
         LeafValue::Array(_) => {
-            return Err("Array found in Array".to_string());
+            bail!("Array found in Array");
         }
     };
     Ok(output)

@@ -1,12 +1,14 @@
 use std::collections::HashMap;
+use anyhow::{anyhow, bail};
+
 use crate::lines::serialize_line;
 use crate::parse_line;
 use crate::types::*;
 
-pub fn parse(content: &str) -> Result<Eri, String> {
+pub fn parse(content: &str) -> anyhow::Result<Eri> {
     let mut out: Eri = Eri::default();
     let Some((envelope_text, rest)) = content.split_once("===content===") else {
-        return Err("Missing ===content=== marker".to_string());
+        return Err(anyhow!("Missing ===content=== marker"));
     };
 
     let (content_text, body) = match rest.split_once("===body===") {
@@ -28,7 +30,7 @@ pub fn parse(content: &str) -> Result<Eri, String> {
                 out.version = value;
             }
             _ => {
-                return Err("Invalid Value in Envelope".to_string());
+                bail!("Invalid Value in Envelope");
             }
         }       
     }
@@ -47,7 +49,7 @@ pub fn parse(content: &str) -> Result<Eri, String> {
     return Ok(out);
 }
 
-pub fn serialize(content: &Eri) -> Result<String, String> {
+pub fn serialize(content: &Eri) -> anyhow::Result<String> {
     let mut output = String::new();
 
     output.push_str(&format!("schema = {}\n", content.schema));
@@ -95,13 +97,13 @@ fn flatten(prefix: &str, value: Value, output: &mut Vec<(String, Value)>) {
     }
 }
 
-fn convert_objects(content: HashMap<String, Value>) -> Result<HashMap<String, Value>, String>{
+fn convert_objects(content: HashMap<String, Value>) -> anyhow::Result<HashMap<String, Value>> {
     let mut out: HashMap<String, Value> = HashMap::new();
     for (key, value) in content {
         let parts: Vec<&str> = key.split('.').collect();
         if parts.len() == 1 {
             if out.contains_key(&key) {
-                return Err("Leaf Key used in Object Key".to_string());
+                bail!("Leaf Key used in Object Key");
             } else {
                 out.insert(key, value);
             }
@@ -110,7 +112,7 @@ fn convert_objects(content: HashMap<String, Value>) -> Result<HashMap<String, Va
             for part in &parts[..parts.len() - 1] {
                 let entry = out.entry(part.to_string()).or_insert_with(|| Value::Object(HashMap::new()));
                 let Value::Object(inner_map) = entry else {
-                    return Err("Key is both a Leaf and a Object".to_string());
+                    bail!("Key is both a Leaf and a Object");
                 };
 
                 curr = inner_map;
@@ -119,7 +121,7 @@ fn convert_objects(content: HashMap<String, Value>) -> Result<HashMap<String, Va
             let leaf = parts.last().expect("Split always outputs at least 1 part, and if it's exactly 1 part it'll go to the other if branch").to_string();
 
             if curr.contains_key(&leaf) {
-                return Err("Duplicate Leaf Key".to_string());
+                bail!("Duplicate Leaf Key");
             } else {
                 curr.insert(leaf, value);
             }
@@ -128,9 +130,9 @@ fn convert_objects(content: HashMap<String, Value>) -> Result<HashMap<String, Va
     return Ok(out);
 }
 
-fn parse_envelope(content: &str) -> Result<(String, String), String> {
+fn parse_envelope(content: &str) -> anyhow::Result<(String, String)> {
     let Some((key, value)) = content.split_once('=') else {
-        return Err("Missing '=' in line".to_string());
+        bail!("Missing '=' in line");
     };
     let key = key.trim().to_lowercase();
     let value = value.trim();

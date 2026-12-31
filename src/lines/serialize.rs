@@ -7,19 +7,19 @@ mod tests {
     #[test]
     fn test_serialize_line_int() {
         let result = serialize_line("priority".to_string(), Value::Int(2));
-        assert_eq!(result, Ok("priority = #2".to_string()));
+        assert_eq!(result.unwrap(), "priority = #2".to_string());
     }
 
     #[test]
     fn test_serialize_line_string() {
         let result = serialize_line("title".to_string(), Value::Str("Standup meeting".to_string()));
-        assert_eq!(result, Ok("title = \"Standup meeting\"".to_string()));
+        assert_eq!(result.unwrap(), "title = \"Standup meeting\"".to_string());
     }
 
     #[test]
     fn test_serialize_line_null() {
         let result = serialize_line("is-billable".to_string(), Value::Null);
-        assert_eq!(result, Ok("is-billable = !null".to_string()));
+        assert_eq!(result.unwrap(), "is-billable = !null".to_string());
     }
 
     #[test]

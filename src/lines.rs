@@ -1,18 +1,20 @@
+use anyhow::bail;
+
 use crate::Value;
 use crate::parse_val;
 use crate::serialize_val;
 use crate::types::LeafValue;
 
-pub fn parse_line(line: &str) -> Result<(String, Value), String> {
+pub fn parse_line(line: &str) -> anyhow::Result<(String, Value)> {
     let Some((key, value)) = line.split_once('=') else {
-        return Err("Missing '=' in line".to_string());
+        bail!("Missing '=' in line");
     };
     let key = key.trim().to_lowercase();
     let value = parse_val(value.trim())?;
     Ok((key, value))
 }
 
-pub fn serialize_line(key: String, value: Value) -> Result<String, String>{
+pub fn serialize_line(key: String, value: Value) -> anyhow::Result<String> {
     let leaf = LeafValue::try_from(value)?;
     let right = serialize_val(leaf)?;
 
