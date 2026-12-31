@@ -92,6 +92,11 @@ fn expand_eri(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
                 })
             }
         }
+
+        impl #name {
+            pub const SCHEMA: &'static str = #schema;
+            pub const VERSION: &'static str = #version;
+        }
     })
 }
 
