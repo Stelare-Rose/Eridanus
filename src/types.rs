@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+pub mod value_impls;
+
 use anyhow::bail;
 
 #[derive(Default)]
@@ -9,6 +11,12 @@ pub struct Eri {
     pub version: String,
     pub content: HashMap<String, Value>,
     pub body: Option<String>
+}
+
+#[derive(Default, Clone, Debug, PartialEq)]
+pub struct IdPair {
+    pub id: String,
+    pub name: String
 }
 
 #[derive(Debug, PartialEq, Clone)]
@@ -90,6 +98,12 @@ impl Value {
     pub fn as_bool(&self) -> Option<bool>{
         match self {
             Value::Bool(n) => Some(*n),
+            _ => None,
+        }
+    }
+    pub fn as_id_pair(&self) -> Option<IdPair>{
+        match self {
+            Value::Id(a, b) => Some(IdPair { id: a.to_string(), name: b.to_string() }),
             _ => None,
         }
     }
