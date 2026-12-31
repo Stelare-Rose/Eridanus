@@ -3,6 +3,7 @@ use std::collections::HashMap;
 pub mod value_impls;
 
 use anyhow::bail;
+use serde::{Deserialize, Serialize};
 
 #[derive(Default)]
 #[derive(Debug)]
@@ -13,7 +14,7 @@ pub struct Eri {
     pub body: Option<String>
 }
 
-#[derive(Default, Clone, Debug, PartialEq)]
+#[derive(Default, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct IdPair {
     pub id: String,
     pub name: String
