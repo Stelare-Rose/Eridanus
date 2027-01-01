@@ -17,6 +17,17 @@ pub fn derive_as_value(input: TokenStream) -> TokenStream {
         .unwrap_or_else(|e| e.to_compile_error())
         .into()}
 
+fn expand_as_value(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
+    match &input.data {
+        syn::Data::Struct(data) => expand_struct(&input.ident, data),
+        syn::Data::Enum(_) => expand_enum(input),
+        syn::Data::Union(_) => Err(syn::Error::new_spanned(
+            &input.ident,
+            "AsValue doesn't support unions",
+        )),
+    }
+}
+
 fn expand_eri(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
     let name = &input.ident;
 
@@ -100,7 +111,7 @@ fn expand_eri(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
     })
 }
 
-fn expand_as_value(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
+fn expand_enum(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
     let name = &input.ident;
 
     let syn::Data::Enum(data) = &input.data else {
@@ -167,6 +178,43 @@ fn expand_as_value(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream>
                         other
                     )),
                 }
+            }
+        }
+    })
+}
+
+fn expand_struct(
+    name: &syn::Ident,
+    data: &syn::DataStruct,
+) -> syn::Result<proc_macro2::TokenStream> {
+    let syn::Fields::Named(fields) = &data.fields else {
+        return Err(syn::Error::new_spanned(name, "AsValue needs named fields"));
+    };
+
+    let idents: Vec<_> = fields.named.iter().map(|f| f.ident.as_ref().unwrap()).collect();
+    let keys: Vec<_> = idents.iter().map(|i| i.to_string()).collect();
+
+    Ok(quote! {
+        impl ::constellation_eridanus::AsValue for #name {
+            fn into_value(self) -> Option<::constellation_eridanus::Value> {
+                let mut map = ::std::collections::HashMap::new();
+                #(
+                    ::constellation_eridanus::put(&mut map, #keys,  self.#idents);
+                )*
+                Some(::constellation_eridanus::Value::Object(map))
+            }
+
+            fn from_value(
+                v: &::constellation_eridanus::Value,
+            ) -> Result<Self, ::constellation_eridanus::anyhow::Error> {
+                let map = v.as_object().ok_or_else(|| {
+                    ::constellation_eridanus::anyhow::anyhow!("Expected an object")
+                })?;
+                Ok(#name {
+                    #(
+                        #idents: ::constellation_eridanus::get(map, #keys)?,
+                    )*
+                })
             }
         }
     })
